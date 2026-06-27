@@ -1,0 +1,16 @@
+# Virtual environment
+core/venv/
+venv/
+ENV/
+
+# Python bytecode/caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local database (we don't want to track our personal test database)
+core/app.db
+
+# Operating system files
+.DS_Store
+Thumbs.db
