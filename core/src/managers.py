@@ -1,5 +1,5 @@
-from database import Database
-from models import Task
+from core.src.database import Database
+from core.src.models import Task
 
 class TaskManager:
     def __init__(self):
@@ -25,6 +25,5 @@ class TaskManager:
     def remove_task(self, task_id):
         self.db.delete_task(task_id)
 
-    def delete_all_tasks(self):
-        self.cursor.execute("DELETE FROM tasks")
-        self.conn.commit()
+    def remove_all_tasks(self):
+        self.db.delete_all_tasks()
