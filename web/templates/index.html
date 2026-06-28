@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestPro - Project Management Dashboard</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-area">
+            <h2>Gest<span>Pro</span></h2>
+            <small>PROJECT MANAGEMENT</small>
+        </div>
+
+        <nav class="nav-menu">
+            <span class="nav-section-title">OVERVIEW</span>
+            <a href="#" class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard-view')"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+
+            <span class="nav-section-title">MANAGEMENT</span>
+            <a href="#" class="nav-item"><i class="fa-solid fa-folder"></i> Projects</a>
+            <a href="#" class="nav-item" id="nav-todo" onclick="switchView('todo-view')"><i class="fa-solid fa-list-check"></i> Todo List</a>
+            <a href="#" class="nav-item"><i class="fa-solid fa-wallet"></i> Expenses</a>
+            <a href="#" class="nav-item"><i class="fa-solid fa-calendar-days"></i> Agenda</a>
+
+            <span class="nav-section-title">RECURRING REVIEWS</span>
+            <a href="#" class="nav-item"><i class="fa-solid fa-arrows-rotate"></i> Routines</a>
+            <a href="#" class="nav-item"><i class="fa-solid fa-clipboard-check"></i> Actions</a>
+        </nav>
+
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <i class="fa-solid fa-moon"></i> Dark Mode
+        </button>
+    </div>
+
+    <div class="main-content">
+        <header class="header-bar">
+            <div>
+                <button class="menu-toggle-btn"><i class="fa-solid fa-bars"></i></button>
+                <h1 class="greeting">Hello</h1>
+                <p class="current-date" id="live-date">Sunday, June 28, 2026</p>
+            </div>
+            <div class="quick-add-actions">
+                <span id="staged-count-display" style="display: none; align-items: center; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-right: 10px;">0 task(s) changed</span>
+                <button id="cancel-changes-btn" class="btn-action" onclick="cancelCompletions()" disabled><i class="fa-solid fa-xmark"></i> Cancel</button>
+                <button id="save-changes-btn" class="btn-action" onclick="confirmCompletions()" disabled><i class="fa-solid fa-check"></i> Save Changes</button>
+                <button class="btn-action" onclick="openModalForCreate()"><i class="fa-solid fa-plus"></i> Todo</button>
+            </div>
+        </header>
+
+        <div id="dashboard-view" class="view-container">
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="card-icon blue-bg"><i class="fa-solid fa-folder"></i></div>
+                    <div class="card-info"><h3>N/A</h3><p>ACTIVE PROJECTS</p></div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon orange-bg"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="card-info"><h3 id="total-todos-count">0</h3><p>ONGOING TODOS</p></div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon teal-bg"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="card-info"><h3 id="week-todos-count">0</h3><p>THIS WEEK</p></div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon green-bg"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="card-info"><h3>N/A</h3><p>EXPENSES / MONTH</p></div>
+                </div>
+                <div class="metric-card">
+                    <div class="card-icon purple-bg"><i class="fa-solid fa-clock"></i></div>
+                    <div class="card-info"><h3>N/A</h3><p>DAILY ROUTINES</p></div>
+                </div>
+            </section>
+
+            <section class="workspace-grid" style="margin-top: 24px;">
+                <div class="widget-box full-width-widget">
+                    <div class="widget-header">
+                        <h3><i class="fa-solid fa-bolt"></i> Upcoming tasks</h3>
+                        <span class="widget-count" id="todo-count">0</span>
+                    </div>
+                    <div id="dashboard-tasks-list" class="widget-scroll-content"></div>
+                </div>
+            </section>
+        </div>
+
+        <div id="todo-view" class="view-container" style="display: none;">
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Type:</label>
+                    <select id="filter-type" onchange="renderTodoListView()">
+                        <option value="all">All Types</option>
+                        <option value="general">General</option>
+                        <option value="work">Work</option>
+                        <option value="personal">Personal</option>
+                        <option value="health">Health</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Priority:</label>
+                    <select id="filter-prio" onchange="renderTodoListView()">
+                        <option value="all">All Priorities</option>
+                        <option value="3">Urgent (3)</option>
+                        <option value="2">Medium (2)</option>
+                        <option value="1">Low (1)</option>
+                        <option value="0">Lowest (0)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Sort By:</label>
+                    <select id="sort-order" onchange="renderTodoListView()">
+                        <option value="date_asc">Date (Closest first)</option>
+                        <option value="prio_desc">Priority (Highest first)</option>
+                        <option value="order_asc">Custom Order (1, 2, 3...)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="widget-box full-width-widget">
+                <div id="dedicated-tasks-list" class="widget-scroll-content">
+                    </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="taskModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modalTitle">Create New Task</h3>
+            <input type="hidden" id="editTaskId">
+            <div class="form-grid">
+                <input type="text" id="title" class="full-width" placeholder="Task Title (Required)">
+                <input type="text" id="desc" class="full-width" placeholder="Description">
+                
+                <select id="type">
+                    <option value="general">General</option>
+                    <option value="work">Work</option>
+                    <option value="personal">Personal</option>
+                    <option value="health">Health</option>
+                    <option value="finance">Finance</option>
+                </select>
+                
+                <div class="split-date-container">
+                    <select id="date-day"></select>
+                    <select id="date-month">
+                        <option value="01">01</option>
+                        <option value="02">02</option>
+                        <option value="03">03</option>
+                        <option value="04">04</option>
+                        <option value="05">05</option>
+                        <option value="06">06</option>
+                        <option value="07">07</option>
+                        <option value="08">08</option>
+                        <option value="09">09</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                    <select id="date-year"></select>
+                </div>
+                
+                <select id="priority">
+                    <option value="0">Priority: 0 (Lowest)</option>
+                    <option value="1">Priority: 1 (Low)</option>
+                    <option value="2">Priority: 2 (Medium)</option>
+                    <option value="3">Priority: 3 (Urgent)</option>
+                </select>
+                
+                <select id="recurrence">
+                    <option value="none">No Recurrence</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+
+                <input type="number" id="order" placeholder="Execution Order (e.g., 1)" class="full-width">
+                
+                <div class="modal-actions" style="margin-top: 30px;">
+                    <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                    <button onclick="saveTask()">Save Entry</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="infoTitle" style="margin-bottom: 8px;">Task Title</h3>
+            <div id="infoBadge" class="task-badge">Priority</div>
+            
+            <div class="info-content" style="margin-top: 25px;">
+                <p><strong>Description:</strong> <span id="infoDesc"></span></p>
+                <p><strong>Status:</strong> <span id="infoStatus"></span></p>
+                <p><strong>Folder:</strong> <span id="infoType"></span></p>
+                <p><strong>Due Date:</strong> <span id="infoDate"></span></p>
+                <p><strong>Recurrence:</strong> <span id="infoRecurrence"></span></p>
+                <p><strong>Execution Order:</strong> <span id="infoOrder"></span></p>
+            </div>
+            
+            <div class="modal-actions" style="margin-top: 30px;">
+                <button class="delete-btn" onclick="deleteTaskFromInfo()" style="margin-right: auto;">Delete</button>
+                <button class="cancel-btn" onclick="closeInfoModal()">Close</button>
+                <button onclick="openEditFromInfo()">Edit Task</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay" style="z-index: 3000;">
+        <div class="modal-box" style="max-width: 400px; text-align: center;">
+            <div style="font-size: 40px; color: #ef4444; margin-bottom: 15px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 style="margin-bottom: 10px;">Delete Task?</h3>
+            <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 14px;">Are you sure you want to permanently delete this task? This action cannot be undone.</p>
+            <div class="modal-actions" style="justify-content: center; width: 100%;">
+                <button class="cancel-btn" onclick="closeConfirmModal()">Cancel</button>
+                <button class="solid-red-btn" onclick="executeDeletion()">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
